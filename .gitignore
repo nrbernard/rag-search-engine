@@ -11,6 +11,10 @@ wheels/
 
 # Data
 /data/
+/cache/
 
 # AI
 .github/copilot-instructions.md
+
+# macOS
+.DS_Store
