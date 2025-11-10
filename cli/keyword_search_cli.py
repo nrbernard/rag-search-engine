@@ -3,6 +3,7 @@
 import argparse
 import json
 
+from text_processor import TextProcessor
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -15,11 +16,15 @@ def main() -> None:
 
     match args.command:
         case "search":
-            search_query = args.query
-            print(f"Searching for: {search_query}")
+            text_processor = TextProcessor()
+            query_tokens= text_processor.process(args.query)
 
             movies = json.load(open("data/movies.json"))["movies"]
-            search_results = [movie for movie in movies if search_query in movie["title"]]
+            search_results = []
+            for movie in movies:
+                title_tokens = text_processor.process(movie["title"])
+                if any(qt in tt for qt in query_tokens for tt in title_tokens):
+                    search_results.append(movie)
             ordered_results = sorted(search_results, key=lambda x: x["id"])
             for idx, movie in enumerate(ordered_results[:5], start=1):
                 print(f"{idx}. {movie['title']}")
