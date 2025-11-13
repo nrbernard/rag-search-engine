@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import pickle
-from text_processor import TextProcessor
+from cli.text_processor import TextProcessor
 
 
 class InvertedIndex:
@@ -21,7 +21,11 @@ class InvertedIndex:
            self.docmap[doc_id] = text
 
     def get_documents(self, term):
-        return sorted(self.index[term.lower()])
+        token = term.lower()
+        if token not in self.index:
+            return []
+
+        return sorted(self.index[token])
 
     def build(self):
         movies = json.load(open("data/movies.json"))["movies"]
@@ -38,3 +42,24 @@ class InvertedIndex:
 
         with open(cache_dir / "docmap.pkl", "wb") as f:
             pickle.dump(self.docmap, f)
+
+    def load(self):
+        cache_dir = Path("cache")
+        
+        if not cache_dir.exists():
+            raise FileNotFoundError(f"Cache directory '{cache_dir}' does not exist")
+
+        index_file = cache_dir / "index.pkl"
+        docmap_file = cache_dir / "docmap.pkl"
+
+        if not index_file.exists():
+            raise FileNotFoundError(f"Index file '{index_file}' does not exist")
+
+        if not docmap_file.exists():
+            raise FileNotFoundError(f"Docmap file '{docmap_file}' does not exist")
+
+        with open(index_file, "rb") as f:
+            self.index = pickle.load(f)
+
+        with open(docmap_file, "rb") as f:
+            self.docmap = pickle.load(f)

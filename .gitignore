@@ -15,6 +15,7 @@ wheels/
 
 # AI
 .github/copilot-instructions.md
+AGENTS.md
 
 # macOS
 .DS_Store

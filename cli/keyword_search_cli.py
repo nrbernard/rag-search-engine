@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 
-import argparse
-import json
+import sys
+from pathlib import Path
 
-from inverted_index import InvertedIndex
-from text_processor import TextProcessor
+# Add project root to Python path when running as script
+project_root = Path(__file__).parent.parent
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
+
+import argparse
+from cli.inverted_index import InvertedIndex
+from cli.text_processor import TextProcessor
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -17,23 +23,31 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    index = InvertedIndex()
+
     match args.command:
         case "search":
             text_processor = TextProcessor()
-            query_tokens= text_processor.process(args.query)
+            query_tokens = text_processor.process(args.query)
 
-            movies = json.load(open("data/movies.json"))["movies"]
+            index.load()
+
             search_results = []
-            for movie in movies:
-                title_tokens = text_processor.process(movie["title"])
-                if any(qt in tt for qt in query_tokens for tt in title_tokens):
-                    search_results.append(movie)
+            for query_token in query_tokens:
+                if len(search_results) >= 5:
+                    break
+
+                doc_ids = index.get_documents(query_token)
+                for doc_id in doc_ids:
+                    if len(search_results) >= 5:
+                        break
+                    search_results.append(index.docmap[doc_id])
+
             ordered_results = sorted(search_results, key=lambda x: x["id"])
             for idx, movie in enumerate(ordered_results[:5], start=1):
                 print(f"{idx}. {movie['title']}")
             pass
         case "build":
-            index = InvertedIndex()
             index.build()
             index.save()
 

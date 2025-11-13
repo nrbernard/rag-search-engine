@@ -2,15 +2,20 @@ from cli.inverted_index import InvertedIndex
 
 
 class TestInvertedIndex:
-    def test_add_document(self):
+    def test_one_search_result(self):
         index = InvertedIndex()
+        index.load()
 
-        index.add_document(1, "Hello to the World!")
+        results = index.get_documents("merida")
 
-        assert index.index == {
-            'hello': [1],
-            'world': [1],
-        }
-        assert index.docmap == {
-            1: "Hello to the World!",
-        }
+        assert len(results) == 1
+        movie = index.docmap[results[0]]
+        assert movie["title"] == "Brave"
+
+    def test_no_search_results(self):
+        index = InvertedIndex()
+        index.load()
+
+        results = index.get_documents("jkl")
+
+        assert len(results) == 0
