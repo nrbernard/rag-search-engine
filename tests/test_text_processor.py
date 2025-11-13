@@ -6,8 +6,8 @@ class TestTextProcessor:
     def test_process_basic_text(self):
         processor = TextProcessor()
 
-        result = processor.process("Hello to the World!")
+        result = processor.process("Hello! Hello to the World!")
 
-        assert len(result) == 2
-        assert 'hello' in result
-        assert 'world' in result
+        assert len(result) == 3
+        assert result.count('hello') == 2
+        assert result.count('world') == 1

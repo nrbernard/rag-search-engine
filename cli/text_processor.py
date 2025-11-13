@@ -17,14 +17,9 @@ class TextProcessor:
         tokens = [t for t in query.split() if t]
         tokens = [t for t in tokens if t not in self.stop_words]
 
-        stems = [self._stem(t) for t in tokens]
-        stems = self._remove_duplicates(stems)
-        return stems 
+        return [self._stem(t) for t in tokens]
 
     def _stem(self, word: str) -> str:
         stemmer = PorterStemmer()
 
         return stemmer.stem(word)
-
-    def _remove_duplicates(self, tokens: List[str]) -> List[str]:
-        return list(set(tokens))
