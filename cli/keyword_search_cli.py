@@ -20,6 +20,10 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     subparsers.add_parser("build", help="Build the inverted index")
+    
+    tf_parser = subparsers.add_parser("tf", help="Calculate the term frequency of a term in a document")
+    tf_parser.add_argument("doc_id", type=int, help="Document ID")
+    tf_parser.add_argument("term", type=str, help="Term")
 
     args = parser.parse_args()
 
@@ -50,9 +54,10 @@ def main() -> None:
         case "build":
             index.build()
             index.save()
-
-            result = index.get_documents('merida')
-            print(f"First document token for 'merida' = {result[0]}")
+        case "tf":
+            index.load()
+            tf = index.get_tf(args.doc_id, args.term)
+            print(tf)
         case _:
             parser.print_help()
 

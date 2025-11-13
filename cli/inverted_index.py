@@ -1,34 +1,65 @@
 import json
 from pathlib import Path
 import pickle
+from collections import Counter
+from typing import Dict, List
 from cli.text_processor import TextProcessor
 
 
 class InvertedIndex:
     def __init__(self):
-        self.index = {}
-        self.docmap = {}
+        self.text_processor = TextProcessor()
+        self.index: Dict[str, List[int]] = {}
+        self.docmap: Dict[int, str] = {}
+        self.term_frequencies: Dict[int, Counter[str]] = {} 
 
     def _add_document(self, doc_id, text):
-       processor = TextProcessor()
-       
-       result = processor.process(text)
+        result = self.text_processor.process(text)
 
-       for token in result:
-           if token not in self.index:
-               self.index[token] = []
-           self.index[token].append(doc_id)
-           self.docmap[doc_id] = text
+        self.docmap[doc_id] = text
+
+        for token in result:
+            if token not in self.index:
+                self.index[token] = []
+            
+            if doc_id not in self.index[token]:
+                self.index[token].append(doc_id)
+            
+            if doc_id not in self.term_frequencies:
+                self.term_frequencies[doc_id] = Counter[str]()
+
+            self.term_frequencies[doc_id][token] += 1
 
     def get_documents(self, term):
         token = term.lower()
         if token not in self.index:
             return []
-
+        print(f"{self.index[token]}")
         return sorted(self.index[token])
 
-    def build(self):
-        movies = json.load(open("data/movies.json"))["movies"]
+    def get_tf(self, doc_id, term):
+        tokens = self.text_processor.process(term)
+
+        if len(tokens) > 1:
+            raise ValueError(f"Term '{term}' is not a single word")
+        
+        token = tokens[0]
+        if doc_id not in self.term_frequencies:
+            return 0
+
+        doc_terms = self.term_frequencies[doc_id]
+        if token not in doc_terms:
+            return 0
+
+        return doc_terms[token]
+
+
+    def build(self, data: List[Dict[str, str|int|float]] | None = None):
+        if data is None:
+            movies = json.load(open("data/movies.json"))["movies"]
+        else:
+            movies = data
+
         for movie in movies:
             self._add_document(movie['id'], f"{movie['title']} {movie['description']}")
 
@@ -43,6 +74,9 @@ class InvertedIndex:
         with open(cache_dir / "docmap.pkl", "wb") as f:
             pickle.dump(self.docmap, f)
 
+        with open(cache_dir / "term_frequencies.pkl", "wb") as f:
+            pickle.dump(self.term_frequencies, f)
+
     def load(self):
         cache_dir = Path("cache")
         
@@ -51,6 +85,7 @@ class InvertedIndex:
 
         index_file = cache_dir / "index.pkl"
         docmap_file = cache_dir / "docmap.pkl"
+        term_frequencies_file = cache_dir / "term_frequencies.pkl"
 
         if not index_file.exists():
             raise FileNotFoundError(f"Index file '{index_file}' does not exist")
@@ -58,8 +93,14 @@ class InvertedIndex:
         if not docmap_file.exists():
             raise FileNotFoundError(f"Docmap file '{docmap_file}' does not exist")
 
+        if not term_frequencies_file.exists():
+            raise FileNotFoundError(f"Docmap file '{term_frequencies_file}' does not exist")
+
         with open(index_file, "rb") as f:
             self.index = pickle.load(f)
 
         with open(docmap_file, "rb") as f:
             self.docmap = pickle.load(f)
+
+        with open(term_frequencies_file, "rb") as f:
+            self.term_frequencies = pickle.load(f)
