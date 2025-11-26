@@ -59,3 +59,11 @@ class TestInvertedIndex:
 
         assert index.get_tfidf(424, "trapper") == 24.129946086523614
         assert index.get_tfidf(424, "push") == 2.1355771540128057
+
+    def test_bm25_idf(self):
+        index = InvertedIndex()
+        index.load()
+
+        assert index.get_bm25_idf("grizzly") == 5.546978705849202
+        assert index.get_bm25_idf("actor") == 3.2889619323350336
+        assert index.get_bm25_idf("go") == 0.6036892886320763

@@ -73,6 +73,16 @@ class InvertedIndex:
         idf = self.get_idf(term)
         return tf * idf
 
+    def get_bm25_idf(self, term: str) -> float:
+        tokens = self.text_processor.process(term)
+        if len(tokens) > 1:
+            raise ValueError(f"Term '{term}' is not a single word")
+
+        token = tokens[0]
+        doc_count = len(self.docmap)
+        term_doc_count = len(self.index[token])
+        return math.log((doc_count - term_doc_count + 0.5) / (term_doc_count + 0.5) + 1)
+
     def build(self, data: List[Dict[str, str | int | float]] | None = None):
         if data is None:
             movies = json.load(open("data/movies.json"))["movies"]
