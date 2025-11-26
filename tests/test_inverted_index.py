@@ -2,9 +2,10 @@ from cli.inverted_index import InvertedIndex
 
 
 movies = [
-    { "id": 1, "title": "Test", "description": "Test movie" },
-    { "id": 2, "title": "Another Test", "description": "Another test movie" }
+    {"id": 1, "title": "Test", "description": "Test movie"},
+    {"id": 2, "title": "Another Test", "description": "Another test movie"},
 ]
+
 
 class TestInvertedIndex:
     def test_build(self):

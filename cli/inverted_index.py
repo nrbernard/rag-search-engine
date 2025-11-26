@@ -12,7 +12,7 @@ class InvertedIndex:
         self.text_processor = TextProcessor()
         self.index: Dict[str, List[int]] = {}
         self.docmap: Dict[int, str] = {}
-        self.term_frequencies: Dict[int, Counter[str]] = {} 
+        self.term_frequencies: Dict[int, Counter[str]] = {}
 
     def _add_document(self, doc_id, text):
         result = self.text_processor.process(text)
@@ -21,10 +21,10 @@ class InvertedIndex:
         for token in result:
             if token not in self.index:
                 self.index[token] = []
-            
+
             if doc_id not in self.index[token]:
                 self.index[token].append(doc_id)
-            
+
             if doc_id not in self.term_frequencies:
                 self.term_frequencies[doc_id] = Counter[str]()
 
@@ -46,7 +46,7 @@ class InvertedIndex:
 
         if len(tokens) > 1:
             raise ValueError(f"Term '{term}' is not a single word")
-        
+
         token = tokens[0]
         if doc_id not in self.term_frequencies:
             return 0
@@ -62,21 +62,20 @@ class InvertedIndex:
 
         if len(tokens) > 1:
             raise ValueError(f"Term '{term}' is not a single word")
-        
+
         token = tokens[0]
         doc_count = len(self.docmap)
         term_doc_count = len(self.index[token])
         return math.log((doc_count + 1) / (term_doc_count + 1))
 
-
-    def build(self, data: List[Dict[str, str|int|float]] | None = None):
+    def build(self, data: List[Dict[str, str | int | float]] | None = None):
         if data is None:
             movies = json.load(open("data/movies.json"))["movies"]
         else:
             movies = data
 
         for movie in movies:
-            self._add_document(movie['id'], f"{movie['title']} {movie['description']}")
+            self._add_document(movie["id"], f"{movie['title']} {movie['description']}")
 
     def save(self):
         cache_dir = Path("cache")
@@ -94,7 +93,7 @@ class InvertedIndex:
 
     def load(self):
         cache_dir = Path("cache")
-        
+
         if not cache_dir.exists():
             raise FileNotFoundError(f"Cache directory '{cache_dir}' does not exist")
 
@@ -109,7 +108,9 @@ class InvertedIndex:
             raise FileNotFoundError(f"Docmap file '{docmap_file}' does not exist")
 
         if not term_frequencies_file.exists():
-            raise FileNotFoundError(f"Docmap file '{term_frequencies_file}' does not exist")
+            raise FileNotFoundError(
+                f"Docmap file '{term_frequencies_file}' does not exist"
+            )
 
         with open(index_file, "rb") as f:
             self.index = pickle.load(f)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -8,11 +9,11 @@ project_root = Path(__file__).parent.parent
 if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
-import argparse
-from cli.inverted_index import InvertedIndex
-from cli.text_processor import TextProcessor
 
 def main() -> None:
+    from cli.inverted_index import InvertedIndex
+    from cli.text_processor import TextProcessor
+
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
@@ -20,12 +21,16 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     subparsers.add_parser("build", help="Build the inverted index")
-    
-    tf_parser = subparsers.add_parser("tf", help="Calculate the term frequency of a term in a document")
+
+    tf_parser = subparsers.add_parser(
+        "tf", help="Calculate the term frequency of a term in a document"
+    )
     tf_parser.add_argument("doc_id", type=int, help="Document ID")
     tf_parser.add_argument("term", type=str, help="Term")
 
-    idf_parser = subparsers.add_parser("idf", help="Get the inverse document frequency for a term")
+    idf_parser = subparsers.add_parser(
+        "idf", help="Get the inverse document frequency for a term"
+    )
     idf_parser.add_argument("term", type=str, help="Term")
 
     args = parser.parse_args()
