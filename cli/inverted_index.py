@@ -1,4 +1,5 @@
 import json
+import math
 from pathlib import Path
 import pickle
 from collections import Counter
@@ -15,7 +16,6 @@ class InvertedIndex:
 
     def _add_document(self, doc_id, text):
         result = self.text_processor.process(text)
-
         self.docmap[doc_id] = text
 
         for token in result:
@@ -30,11 +30,15 @@ class InvertedIndex:
 
             self.term_frequencies[doc_id][token] += 1
 
-    def get_documents(self, term):
-        token = term.lower()
+    def get_documents(self, term: str) -> List[int]:
+        tokens = self.text_processor.process(term)
+        if len(tokens) > 1:
+            raise ValueError(f"Term '{term}' is not a single word")
+
+        token = tokens[0]
         if token not in self.index:
             return []
-        print(f"{self.index[token]}")
+
         return sorted(self.index[token])
 
     def get_tf(self, doc_id, term):
@@ -52,6 +56,17 @@ class InvertedIndex:
             return 0
 
         return doc_terms[token]
+
+    def get_idf(self, term: str) -> float:
+        tokens = self.text_processor.process(term)
+
+        if len(tokens) > 1:
+            raise ValueError(f"Term '{term}' is not a single word")
+        
+        token = tokens[0]
+        doc_count = len(self.docmap)
+        term_doc_count = len(self.index[token])
+        return math.log((doc_count + 1) / (term_doc_count + 1))
 
 
     def build(self, data: List[Dict[str, str|int|float]] | None = None):

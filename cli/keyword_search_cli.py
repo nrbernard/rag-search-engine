@@ -25,6 +25,9 @@ def main() -> None:
     tf_parser.add_argument("doc_id", type=int, help="Document ID")
     tf_parser.add_argument("term", type=str, help="Term")
 
+    idf_parser = subparsers.add_parser("idf", help="Get the inverse document frequency for a term")
+    idf_parser.add_argument("term", type=str, help="Term")
+
     args = parser.parse_args()
 
     index = InvertedIndex()
@@ -58,6 +61,12 @@ def main() -> None:
             index.load()
             tf = index.get_tf(args.doc_id, args.term)
             print(tf)
+        case "idf":
+            index.load()
+
+            search_term = args.term
+            idf = index.get_idf(search_term)
+            print(f"Inverse document frequency of '{search_term}': {idf:.2f}")
         case _:
             parser.print_help()
 
