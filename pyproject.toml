@@ -10,7 +10,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest>=8.0.0",
+    "pytest>=9.0.0",
 ]
 
 [tool.pytest.ini_options]
@@ -19,3 +19,8 @@ python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
 addopts = "-v"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.0",
+]
