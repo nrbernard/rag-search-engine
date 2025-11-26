@@ -41,8 +41,22 @@ class TestInvertedIndex:
 
     def test_term_frequency(self):
         index = InvertedIndex()
-        index.build(movies)
+        index.load()
 
-        count = index.get_tf(1, "test")
+        assert index.get_tf(424, "bear") == 1
+        assert index.get_tf(424, "trapper") == 4
 
-        assert count == 2
+    def test_inverse_document_frequency(self):
+        index = InvertedIndex()
+        index.load()
+
+        assert index.get_idf("grizzly") == 5.521660897864913
+        assert index.get_idf("actor") ==  3.286284554564317 
+        assert index.get_idf("man") ==  0.7637696248591573
+
+    def test_tfidf(self):
+        index = InvertedIndex()
+        index.load()
+
+        assert index.get_tfidf(424, "trapper") == 24.129946086523614
+        assert index.get_tfidf(424, "push") ==  2.1355771540128057
