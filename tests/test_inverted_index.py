@@ -1,16 +1,15 @@
 from cli.inverted_index import InvertedIndex
 
 
-movies = [
-    {"id": 1, "title": "Test", "description": "Test movie"},
-    {"id": 2, "title": "Another Test", "description": "Another test movie"},
-]
-
-
 class TestInvertedIndex:
     def test_build(self):
         index = InvertedIndex()
-        index.build(movies)
+        index.build(
+            [
+                {"id": 1, "title": "Test", "description": "Test movie"},
+                {"id": 2, "title": "Another Test", "description": "Another test movie"},
+            ]
+        )
 
         assert index.index["test"] == [1, 2]
         assert index.index["movi"] == [1, 2]
@@ -25,15 +24,15 @@ class TestInvertedIndex:
 
     def test_search_results(self):
         index = InvertedIndex()
-        index.build(movies)
+        index.load()
 
-        results = index.get_documents("test")
+        results = index.get_documents("grizzly")
 
-        assert len(results) == 2
+        assert len(results) == 19
 
     def test_no_search_results(self):
         index = InvertedIndex()
-        index.build(movies)
+        index.load()
 
         results = index.get_documents("jkl")
 
@@ -51,12 +50,12 @@ class TestInvertedIndex:
         index.load()
 
         assert index.get_idf("grizzly") == 5.521660897864913
-        assert index.get_idf("actor") ==  3.286284554564317 
-        assert index.get_idf("man") ==  0.7637696248591573
+        assert index.get_idf("actor") == 3.286284554564317
+        assert index.get_idf("man") == 0.7637696248591573
 
     def test_tfidf(self):
         index = InvertedIndex()
         index.load()
 
         assert index.get_tfidf(424, "trapper") == 24.129946086523614
-        assert index.get_tfidf(424, "push") ==  2.1355771540128057
+        assert index.get_tfidf(424, "push") == 2.1355771540128057
