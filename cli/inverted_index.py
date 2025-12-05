@@ -5,6 +5,7 @@ import pickle
 from collections import Counter
 from typing import Dict, List
 from cli.text_processor import TextProcessor
+from cli.keyword_search_cli import BM25_K1
 
 
 class InvertedIndex:
@@ -82,6 +83,14 @@ class InvertedIndex:
         doc_count = len(self.docmap)
         term_doc_count = len(self.index[token])
         return math.log((doc_count - term_doc_count + 0.5) / (term_doc_count + 0.5) + 1)
+
+    def get_bm25_tf(self, doc_id: int, term: str, k1=BM25_K1) -> float:
+        tokens = self.text_processor.process(term)
+        if len(tokens) > 1:
+            raise ValueError(f"Term '{term}' is not a single word")
+
+        tf = self.get_tf(doc_id, term)
+        return (tf * (k1 + 1)) / (tf + k1)
 
     def build(self, data: List[Dict[str, str | int | float]] | None = None):
         if data is None:
