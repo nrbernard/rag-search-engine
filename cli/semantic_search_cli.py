@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ def main():
         embed_text,
         verify_embeddings,
         embed_query_text,
+        SemanticSearch,
     )
 
     parser = argparse.ArgumentParser(description="Semantic Search CLI")
@@ -36,6 +38,12 @@ def main():
     )
     embed_query_parser.add_argument("query", type=str, help="Query")
 
+    search_parser = subparsers.add_parser("search", help="Search documents")
+    search_parser.add_argument("query", type=str, help="Query")
+    search_parser.add_argument(
+        "--limit", type=int, default=5, help="Maximum number of results to return"
+    )
+
     args = parser.parse_args()
 
     match args.command:
@@ -47,6 +55,16 @@ def main():
             verify_embeddings()
         case "embedquery":
             embed_query_text(args.query)
+        case "search":
+            search = SemanticSearch()
+
+            documents = json.load(open("data/movies.json"))["movies"]
+            search.load_or_create_embeddings(documents)
+
+            results = search.search(args.query, args.limit)
+            for idx, result in enumerate(results, start=1):
+                print(f"{idx}. {result['title']} (score: {result['score']:.2f})")
+                print(f"    {result['description'][:100]}...")
         case _:
             parser.print_help()
 
