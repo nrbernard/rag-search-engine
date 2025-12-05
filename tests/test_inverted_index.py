@@ -78,3 +78,25 @@ class TestInvertedIndex:
         assert index.get_bm25_tf(1, "maya") == 2.2366163591718964
         assert index.get_bm25_tf(1, "police") == 2.089835435010646
         assert index.get_bm25_tf(1, "cheese") == 0.0
+
+    def test_bm25_search(self):
+        index = InvertedIndex()
+        index.load()
+
+        limit = 5
+        space_adventure_results = index.bm25_search("space adventure", limit)
+        assert len(space_adventure_results) == limit
+        assert space_adventure_results[0]["doc_id"] == 1763
+        assert space_adventure_results[0]["score"] == 10.646966140726114
+        assert space_adventure_results[1]["doc_id"] == 841
+        assert space_adventure_results[1]["score"] == 9.53298342780713
+        assert space_adventure_results[2]["doc_id"] == 4946
+        assert space_adventure_results[2]["score"] == 9.11508454414513
+
+        space_adventure_results = index.bm25_search("animated family", limit)
+        assert space_adventure_results[0]["doc_id"] == 2929
+        assert space_adventure_results[0]["score"] == 7.350506918867561
+        assert space_adventure_results[1]["doc_id"] == 2275
+        assert space_adventure_results[1]["score"] == 7.138273578350478
+        assert space_adventure_results[2]["doc_id"] == 1907
+        assert space_adventure_results[2]["score"] == 6.911450147677749

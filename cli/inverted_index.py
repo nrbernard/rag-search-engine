@@ -97,6 +97,40 @@ class InvertedIndex:
         length_norm = 1 - b + b * (doc_length / avg_doc_length)
         return (tf * (k1 + 1)) / (tf + k1 * length_norm)
 
+    def bm25(self, doc_id, term):
+        bm25_tf = self.get_bm25_tf(doc_id, term)
+        bm25_idf = self.get_bm25_idf(term)
+
+        return bm25_tf * bm25_idf
+
+    def bm25_search(self, query: str, limit=5) -> List:
+        tokens = self.text_processor.process(query)
+        scores: Dict[int, float] = {}
+
+        for doc_id in self.docmap:
+            total_score = 0.0
+            for token in tokens:
+                bm25_score = self.bm25(doc_id, token)
+                total_score += bm25_score
+
+            scores[doc_id] = total_score
+
+        sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
+        results = []
+
+        for doc in sorted_docs:
+            if len(results) >= limit:
+                return results
+
+            results.append(
+                {
+                    "doc_id": doc[0],
+                    "score": doc[1],
+                }
+            )
+
+        return results
+
     def build(self, data: List[Dict[str, str | int | float]] | None = None):
         if data is None:
             movies = json.load(open("data/movies.json"))["movies"]
