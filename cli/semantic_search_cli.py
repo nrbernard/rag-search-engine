@@ -47,6 +47,7 @@ def main():
     chunk_parser = subparsers.add_parser("chunk", help="Chunk text")
     chunk_parser.add_argument("text", type=str, help="Text")
     chunk_parser.add_argument("--chunk-size", type=int, default=200, help="Chunk size")
+    chunk_parser.add_argument("--overlap", type=int, help="Overlap in number of words")
 
     args = parser.parse_args()
 
@@ -75,7 +76,9 @@ def main():
             chunks = []
 
             for i in range(0, len(words), args.chunk_size):
-                chunk = " ".join(words[i : i + args.chunk_size])
+                start_index = i if i <= args.overlap else i - args.overlap
+                end_index = start_index + args.chunk_size
+                chunk = " ".join(words[start_index:end_index])
                 chunks.append(chunk)
 
             print(f"Chunking {len(raw_text)} characters")
