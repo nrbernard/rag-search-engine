@@ -21,6 +21,8 @@ class TestInvertedIndex:
         assert index.term_frequencies[2]["test"] == 2
         assert index.term_frequencies[2]["movi"] == 1
         assert index.term_frequencies[2]["anoth"] == 2
+        assert index.doc_lengths[1] == 3
+        assert index.doc_lengths[2] == 5
 
     def test_search_results(self):
         index = InvertedIndex()
@@ -72,6 +74,7 @@ class TestInvertedIndex:
         index = InvertedIndex()
         index.load()
 
-        assert index.get_bm25_tf(1, "anbuselvan") == 2.3076923076923075
-        assert index.get_bm25_tf(1, "maya") == 2.1739130434782608
-        assert index.get_bm25_tf(1, "police") == 2.0
+        assert index.get_bm25_tf(1, "anbuselvan") == 2.346487733837982
+        assert index.get_bm25_tf(1, "maya") == 2.2366163591718964
+        assert index.get_bm25_tf(1, "police") == 2.089835435010646
+        assert index.get_bm25_tf(1, "cheese") == 0.0

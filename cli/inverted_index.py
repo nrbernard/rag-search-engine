@@ -5,7 +5,7 @@ import pickle
 from collections import Counter
 from typing import Dict, List
 from cli.text_processor import TextProcessor
-from cli.keyword_search_cli import BM25_K1
+from cli.keyword_search_cli import BM25_B, BM25_K1
 
 
 class InvertedIndex:
@@ -14,12 +14,14 @@ class InvertedIndex:
         self.index: Dict[str, List[int]] = {}
         self.docmap: Dict[int, str] = {}
         self.term_frequencies: Dict[int, Counter[str]] = {}
+        self.doc_lengths: Dict[int, int] = {}
 
     def _add_document(self, doc_id, text):
-        result = self.text_processor.process(text)
+        tokens = self.text_processor.process(text)
         self.docmap[doc_id] = text
+        self.doc_lengths[doc_id] = len(tokens)
 
-        for token in result:
+        for token in tokens:
             if token not in self.index:
                 self.index[token] = []
 
@@ -84,13 +86,16 @@ class InvertedIndex:
         term_doc_count = len(self.index[token])
         return math.log((doc_count - term_doc_count + 0.5) / (term_doc_count + 0.5) + 1)
 
-    def get_bm25_tf(self, doc_id: int, term: str, k1=BM25_K1) -> float:
+    def get_bm25_tf(self, doc_id: int, term: str, k1=BM25_K1, b=BM25_B) -> float:
         tokens = self.text_processor.process(term)
         if len(tokens) > 1:
             raise ValueError(f"Term '{term}' is not a single word")
 
         tf = self.get_tf(doc_id, term)
-        return (tf * (k1 + 1)) / (tf + k1)
+        doc_length = self.doc_lengths[doc_id]
+        avg_doc_length = self.__get_average_doc_length()
+        length_norm = 1 - b + b * (doc_length / avg_doc_length)
+        return (tf * (k1 + 1)) / (tf + k1 * length_norm)
 
     def build(self, data: List[Dict[str, str | int | float]] | None = None):
         if data is None:
@@ -115,6 +120,9 @@ class InvertedIndex:
         with open(cache_dir / "term_frequencies.pkl", "wb") as f:
             pickle.dump(self.term_frequencies, f)
 
+        with open(cache_dir / "doc_lengths.pkl", "wb") as f:
+            pickle.dump(self.doc_lengths, f)
+
     def load(self):
         cache_dir = Path("cache")
 
@@ -124,6 +132,7 @@ class InvertedIndex:
         index_file = cache_dir / "index.pkl"
         docmap_file = cache_dir / "docmap.pkl"
         term_frequencies_file = cache_dir / "term_frequencies.pkl"
+        doc_lengths_file = cache_dir / "doc_lengths.pkl"
 
         if not index_file.exists():
             raise FileNotFoundError(f"Index file '{index_file}' does not exist")
@@ -136,6 +145,9 @@ class InvertedIndex:
                 f"Docmap file '{term_frequencies_file}' does not exist"
             )
 
+        if not doc_lengths_file.exists():
+            raise FileNotFoundError(f"Docmap file '{doc_lengths_file}' does not exist")
+
         with open(index_file, "rb") as f:
             self.index = pickle.load(f)
 
@@ -144,3 +156,13 @@ class InvertedIndex:
 
         with open(term_frequencies_file, "rb") as f:
             self.term_frequencies = pickle.load(f)
+
+        with open(doc_lengths_file, "rb") as f:
+            self.doc_lengths = pickle.load(f)
+
+    def __get_average_doc_length(self) -> float:
+        doc_count = len(self.doc_lengths)
+        if doc_count == 0:
+            return 0.0
+
+        return sum(self.doc_lengths.values()) / doc_count

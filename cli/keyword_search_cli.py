@@ -10,6 +10,7 @@ if str(project_root) not in sys.path:
     sys.path.insert(0, str(project_root))
 
 BM25_K1 = 1.5
+BM25_B = 0.75
 
 
 def main() -> None:
@@ -53,6 +54,9 @@ def main() -> None:
     bm25_tf_parser.add_argument("term", type=str, help="Term to get BM25 TF score for")
     bm25_tf_parser.add_argument(
         "k1", type=float, nargs="?", default=BM25_K1, help="Tunable BM25 K1 parameter"
+    )
+    bm25_tf_parser.add_argument(
+        "b", type=float, nargs="?", default=BM25_B, help="Tunable BM25 b parameter"
     )
 
     args = parser.parse_args()
@@ -114,8 +118,7 @@ def main() -> None:
 
             search_term = args.term
             doc_id = args.doc_id
-            k1 = args.k1
-            bm25_tf = index.get_bm25_tf(doc_id, search_term, k1)
+            bm25_tf = index.get_bm25_tf(doc_id, search_term, args.k1, args.b)
             print(
                 f"BM25 TF score of '{search_term}' in document '{doc_id}': {bm25_tf:.2f}"
             )
