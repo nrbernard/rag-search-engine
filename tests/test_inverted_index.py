@@ -14,8 +14,12 @@ class TestInvertedIndex:
         assert index.index["test"] == [1, 2]
         assert index.index["movi"] == [1, 2]
         assert index.index["anoth"] == [2]
-        assert index.docmap[1] == "Test Test movie"
-        assert index.docmap[2] == "Another Test Another test movie"
+        assert index.docmap[1]["id"] == 1
+        assert index.docmap[1]["title"] == "Test"
+        assert index.docmap[1]["description"] == "Test movie"
+        assert index.docmap[2]["id"] == 2
+        assert index.docmap[2]["title"] == "Another Test"
+        assert index.docmap[2]["description"] == "Another test movie"
         assert index.term_frequencies[1]["test"] == 2
         assert index.term_frequencies[1]["movi"] == 1
         assert index.term_frequencies[2]["test"] == 2

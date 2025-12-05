@@ -3,22 +3,30 @@ import math
 from pathlib import Path
 import pickle
 from collections import Counter
-from typing import Dict, List
+from typing import TypedDict
 from cli.text_processor import TextProcessor
 from cli.keyword_search_cli import BM25_B, BM25_K1
+
+
+class Document(TypedDict):
+    id: int
+    title: str
+    description: str
 
 
 class InvertedIndex:
     def __init__(self):
         self.text_processor = TextProcessor()
-        self.index: Dict[str, List[int]] = {}
-        self.docmap: Dict[int, str] = {}
-        self.term_frequencies: Dict[int, Counter[str]] = {}
-        self.doc_lengths: Dict[int, int] = {}
+        self.index: dict[str, list[int]] = {}
+        self.docmap: dict[int, Document] = {}
+        self.term_frequencies: dict[int, Counter[str]] = {}
+        self.doc_lengths: dict[int, int] = {}
 
-    def _add_document(self, doc_id, text):
+    def __add_document(self, doc: Document):
+        text = f"{doc['title']} {doc['description']}"
         tokens = self.text_processor.process(text)
-        self.docmap[doc_id] = text
+        doc_id = doc["id"]
+        self.docmap[doc_id] = doc
         self.doc_lengths[doc_id] = len(tokens)
 
         for token in tokens:
@@ -33,7 +41,7 @@ class InvertedIndex:
 
             self.term_frequencies[doc_id][token] += 1
 
-    def get_documents(self, term: str) -> List[int]:
+    def get_documents(self, term: str) -> list[int]:
         tokens = self.text_processor.process(term)
         if len(tokens) > 1:
             raise ValueError(f"Term '{term}' is not a single word")
@@ -44,7 +52,7 @@ class InvertedIndex:
 
         return sorted(self.index[token])
 
-    def get_tf(self, doc_id, term):
+    def get_tf(self, doc_id: int, term: str) -> int:
         tokens = self.text_processor.process(term)
 
         if len(tokens) > 1:
@@ -97,15 +105,15 @@ class InvertedIndex:
         length_norm = 1 - b + b * (doc_length / avg_doc_length)
         return (tf * (k1 + 1)) / (tf + k1 * length_norm)
 
-    def bm25(self, doc_id, term):
+    def bm25(self, doc_id: int, term: str) -> float:
         bm25_tf = self.get_bm25_tf(doc_id, term)
         bm25_idf = self.get_bm25_idf(term)
 
         return bm25_tf * bm25_idf
 
-    def bm25_search(self, query: str, limit=5) -> List:
+    def bm25_search(self, query: str, limit: int = 5) -> list[dict[str, int | float]]:
         tokens = self.text_processor.process(query)
-        scores: Dict[int, float] = {}
+        scores: dict[int, float] = {}
 
         for doc_id in self.docmap:
             total_score = 0.0
@@ -131,14 +139,14 @@ class InvertedIndex:
 
         return results
 
-    def build(self, data: List[Dict[str, str | int | float]] | None = None):
+    def build(self, data: list[Document] | None = None) -> None:
         if data is None:
             movies = json.load(open("data/movies.json"))["movies"]
         else:
             movies = data
 
         for movie in movies:
-            self._add_document(movie["id"], f"{movie['title']} {movie['description']}")
+            self.__add_document(movie)
 
     def save(self):
         cache_dir = Path("cache")
