@@ -3,6 +3,7 @@ import math
 from pathlib import Path
 import pickle
 from collections import Counter
+from heapq import nlargest
 from typing import TypedDict
 from cli.text_processor import TextProcessor
 from cli.keyword_search_cli import BM25_B, BM25_K1
@@ -119,29 +120,16 @@ class InvertedIndex:
 
     def bm25_search(self, query: str, limit: int = 5) -> list[SearchResult]:
         tokens = self.text_processor.process(query)
-        scores: dict[int, float] = {}
+        scores = {
+            doc_id: sum(self.bm25(doc_id, token) for token in tokens)
+            for doc_id in self.docmap
+        }
 
-        for doc_id in self.docmap:
-            total_score = 0.0
-            for token in tokens:
-                bm25_score = self.bm25(doc_id, token)
-                total_score += bm25_score
-
-            scores[doc_id] = total_score
-
-        sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        results: list[SearchResult] = []
-
-        for doc in sorted_docs:
-            if len(results) >= limit:
-                return results
-
-            doc_id = doc[0]
-            results.append(
-                {"id": doc_id, "score": doc[1], "title": self.docmap[doc_id]["title"]}
-            )
-
-        return results
+        top_docs = nlargest(limit, scores.items(), key=lambda x: x[1])
+        return [
+            {"id": doc_id, "score": score, "title": self.docmap[doc_id]["title"]}
+            for doc_id, score in top_docs
+        ]
 
     def build(self, data: list[Document] | None = None) -> None:
         if data is None:
