@@ -44,6 +44,10 @@ def main():
         "--limit", type=int, default=5, help="Maximum number of results to return"
     )
 
+    chunk_parser = subparsers.add_parser("chunk", help="Chunk text")
+    chunk_parser.add_argument("text", type=str, help="Text")
+    chunk_parser.add_argument("--chunk-size", type=int, default=200, help="Chunk size")
+
     args = parser.parse_args()
 
     match args.command:
@@ -65,6 +69,18 @@ def main():
             for idx, result in enumerate(results, start=1):
                 print(f"{idx}. {result['title']} (score: {result['score']:.2f})")
                 print(f"    {result['description'][:100]}...")
+        case "chunk":
+            raw_text: str = args.text
+            words = raw_text.split(" ")
+            chunks = []
+
+            for i in range(0, len(words), args.chunk_size):
+                chunk = " ".join(words[i : i + args.chunk_size])
+                chunks.append(chunk)
+
+            print(f"Chunking {len(raw_text)} characters")
+            for idx, chunk in enumerate(chunks, start=1):
+                print(f"{idx}. {chunk}")
         case _:
             parser.print_help()
 
