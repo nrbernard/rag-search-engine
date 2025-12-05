@@ -90,17 +90,26 @@ class TestInvertedIndex:
         limit = 5
         space_adventure_results = index.bm25_search("space adventure", limit)
         assert len(space_adventure_results) == limit
-        assert space_adventure_results[0]["doc_id"] == 1763
+        assert space_adventure_results[0]["id"] == 1763
         assert space_adventure_results[0]["score"] == 10.646966140726114
-        assert space_adventure_results[1]["doc_id"] == 841
+        assert space_adventure_results[0]["title"] == "Space Ace"
+        assert space_adventure_results[1]["id"] == 841
         assert space_adventure_results[1]["score"] == 9.53298342780713
-        assert space_adventure_results[2]["doc_id"] == 4946
+        assert (
+            space_adventure_results[1]["title"]
+            == "The Adventures of the Galaxy Rangers"
+        )
+        assert space_adventure_results[2]["id"] == 4946
         assert space_adventure_results[2]["score"] == 9.11508454414513
+        assert space_adventure_results[2]["title"] == "Titanfall"
 
         space_adventure_results = index.bm25_search("animated family", limit)
-        assert space_adventure_results[0]["doc_id"] == 2929
+        assert space_adventure_results[0]["id"] == 2929
         assert space_adventure_results[0]["score"] == 7.350506918867561
-        assert space_adventure_results[1]["doc_id"] == 2275
+        assert space_adventure_results[0]["title"] == "Gakuen Alice"
+        assert space_adventure_results[1]["id"] == 2275
         assert space_adventure_results[1]["score"] == 7.138273578350478
-        assert space_adventure_results[2]["doc_id"] == 1907
+        assert space_adventure_results[1]["title"] == "Day of the Animals"
+        assert space_adventure_results[2]["id"] == 1907
         assert space_adventure_results[2]["score"] == 6.911450147677749
+        assert space_adventure_results[2]["title"] == "Fantastic Mr. Fox"

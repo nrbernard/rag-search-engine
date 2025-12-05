@@ -59,6 +59,18 @@ def main() -> None:
         "b", type=float, nargs="?", default=BM25_B, help="Tunable BM25 b parameter"
     )
 
+    bm25search_parser = subparsers.add_parser(
+        "bm25search", help="Search movies using full BM25 scoring"
+    )
+    bm25search_parser.add_argument("query", type=str, help="Search query")
+    bm25search_parser.add_argument(
+        "limit",
+        type=int,
+        nargs="?",
+        default=5,
+        help="Optional limit for number of returned results (defaults to 5)",
+    )
+
     args = parser.parse_args()
 
     index = InvertedIndex()
@@ -70,7 +82,7 @@ def main() -> None:
 
             index.load()
 
-            search_results = []
+            search_results: list = []
             for query_token in query_tokens:
                 if len(search_results) >= 5:
                     break
@@ -122,6 +134,15 @@ def main() -> None:
             print(
                 f"BM25 TF score of '{search_term}' in document '{doc_id}': {bm25_tf:.2f}"
             )
+        case "bm25search":
+            index.load()
+
+            results = index.bm25_search(args.query, args.limit)
+
+            for result in results:
+                print(
+                    f"({result['id']}) {result['title']} - Score: {result['score']:.2f}"
+                )
         case _:
             parser.print_help()
 

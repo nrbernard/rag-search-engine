@@ -14,6 +14,12 @@ class Document(TypedDict):
     description: str
 
 
+class SearchResult(TypedDict):
+    id: int
+    score: float
+    title: str
+
+
 class InvertedIndex:
     def __init__(self):
         self.text_processor = TextProcessor()
@@ -111,7 +117,7 @@ class InvertedIndex:
 
         return bm25_tf * bm25_idf
 
-    def bm25_search(self, query: str, limit: int = 5) -> list[dict[str, int | float]]:
+    def bm25_search(self, query: str, limit: int = 5) -> list[SearchResult]:
         tokens = self.text_processor.process(query)
         scores: dict[int, float] = {}
 
@@ -124,17 +130,15 @@ class InvertedIndex:
             scores[doc_id] = total_score
 
         sorted_docs = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-        results = []
+        results: list[SearchResult] = []
 
         for doc in sorted_docs:
             if len(results) >= limit:
                 return results
 
+            doc_id = doc[0]
             results.append(
-                {
-                    "doc_id": doc[0],
-                    "score": doc[1],
-                }
+                {"id": doc_id, "score": doc[1], "title": self.docmap[doc_id]["title"]}
             )
 
         return results
