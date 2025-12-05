@@ -105,7 +105,7 @@ class InvertedIndex:
         if len(tokens) > 1:
             raise ValueError(f"Term '{term}' is not a single word")
 
-        tf = self.get_tf(doc_id, term)
+        tf = float(self.get_tf(doc_id, term))
         doc_length = self.doc_lengths[doc_id]
         avg_doc_length = self.__get_average_doc_length()
         length_norm = 1 - b + b * (doc_length / avg_doc_length)
