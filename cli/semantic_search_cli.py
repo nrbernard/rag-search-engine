@@ -12,7 +12,12 @@ if str(project_root) not in sys.path:
 
 
 def main():
-    from cli.lib.semantic_search import verify_model, embed_text, verify_embeddings
+    from cli.lib.semantic_search import (
+        verify_model,
+        embed_text,
+        verify_embeddings,
+        embed_query_text,
+    )
 
     parser = argparse.ArgumentParser(description="Semantic Search CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
@@ -26,6 +31,11 @@ def main():
 
     subparsers.add_parser("verify_embeddings", help="Verify embeddings")
 
+    embed_query_parser = subparsers.add_parser(
+        "embedquery", help="Generates an embedding for the query"
+    )
+    embed_query_parser.add_argument("query", type=str, help="Query")
+
     args = parser.parse_args()
 
     match args.command:
@@ -35,6 +45,8 @@ def main():
             embed_text(args.text)
         case "verify_embeddings":
             verify_embeddings()
+        case "embedquery":
+            embed_query_text(args.query)
         case _:
             parser.print_help()
 

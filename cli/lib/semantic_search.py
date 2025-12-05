@@ -81,3 +81,13 @@ def verify_embeddings():
     print(
         f"Embeddings shape: {embeddings.shape[0]} vectors in {embeddings.shape[1]} dimensions"
     )
+
+
+def embed_query_text(query: str):
+    search = SemanticSearch()
+
+    embedding = search.generate_embedding(query)
+
+    print(f"Query: {query}")
+    print(f"Shape: {embedding.shape}")
+    print(f"First 5 dimensions: {embedding[:5]}")
