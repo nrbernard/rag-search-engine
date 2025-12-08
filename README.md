@@ -4,7 +4,7 @@ Building a search engine for a movie dataset.
 
 ## Setup
 
-* Install (uv)[https://docs.astral.sh/uv/]
+* Install [uv](https://docs.astral.sh/uv/)
 * Run `uv sync`
 * Run `uv venv` and then `source .venv/bin/activate`
 
@@ -21,3 +21,4 @@ Run `uv run cli/semantic_search_cli.py" to see available commands.
 ### Testing
 
 Run tests with `uv pytest`.
+
